@@ -22,15 +22,22 @@ First, add the dependency to your `pom.xml`:
 Creates an instance using the default key derivation (PBKDF2) and encryption (AES-GCM) algorithms:
 ```java
 Path keyStorePath = Path.of("/path/to/keystore");
-Keystore keystore = new Keystore(keyStorePath);
+Keystore keystore = Keystore.configure(keyStorePath).build();
+```
+
+### Custom repository
+Creates an instance using the default key derivation (PBKDF2) and encryption (AES-GCM) algorithms:
+```java
+EntryRepository entryRepository = new YourCustomRepostory();
+Keystore keystore = Keystore.configure(entryRepository).build();
 ```
 
 ### Custom encryptor factory
-Creates an instance using a custom `EntrySecurerFactory` to provide your own encryption and key derivation logic:
+Creates an instance using a custom `EntrySecurerFactory` to provide your own encryption and key derivation logic: 
 ```java
 Path keyStorePath = Path.of("/path/to/keystore");
 EntrySecurerFactory factory = new CustomSecurerFactory(new DefaultKeyDeriverFactory());
-Keystore keystore = new Keystore(keyStorePath, factory);
+Keystore keystore = Keystore.configure(keyStorePath).securers(factory).build(); // Or List.of(factory, factory2, ...)
 ```
 
 ### Multiple factories (Algorithm Migration)
@@ -62,18 +69,8 @@ char[] password = "password".toCharArray();
 keystore.save(keyToStore, alias, password);
 ```
 
-### Store a KeyPair
-Saves the `PrivateKey` encrypted with the password and the `PublicKey` as an unencrypted PEM file under the same alias:
-```java
-KeyPair keyPair = // generate key pair
-String alias = "my-keypair";
-char[] password = "password".toCharArray();
-
-keystore.save(keyPair, alias, password);
-```
-
 ### Store a plain PublicKey
-You can store a `PublicKey` without encryption as a PEM file:
+You can store a `PublicKey` without encryption as a PEM file (only with default local repository implementation):
 ```java
 PublicKey publicKey = // generate public key
 String alias = "pub-key";
@@ -91,31 +88,16 @@ keystore.save(publicKey, alias);
 Stored keys are returned wrapped as an `Optional`. If an incorrect password is provided for an encrypted 
 key, exception`InvalidPasswordException` is thrown.
 
-### Find a secret key
+### Find a generic key
+Returned key will always be an instance of: SecretKey, PublicKey or PrivateKey, just as they were saved,
+returned as a generic key.
 ```java
-Optional<SecretKey> secretKey = keystore.findSecretKey(alias, password);
-```
-
-### Find a private key
-```java
-Optional<PrivateKey> privateKey = keystore.findPrivateKey(alias, password);
+Optional<Key> secretKey = keystore.findKey(alias, password);
 ```
 
 ### Find an encrypted public key
-If the public key was stored unencrypted, the password is skipped and the public key is returned:
+If the public key was stored unencrypted, the password is skipped and the public key is returned.
+If public key was encrypted, it throws exception `InvalidPasswordException`
 ```java
-Optional<PublicKey> publicKey = keystore.findPublicKey(alias, password);
+Optional<PublicKey> publicKey = keystore.findKey(alias);
 ```
-
-### Find an unencrypted public key
-If the key was encrypted, calling this method without a password throws an `InvalidPasswordException`:
-```java
-Optional<PublicKey> publicKey = keystore.findPublicKey(alias);
-```
-
-### Find a key pair
-```java
-Optional<KeyPair> keyPair = keystore.findKeyPair(alias, password);
-```
-
----

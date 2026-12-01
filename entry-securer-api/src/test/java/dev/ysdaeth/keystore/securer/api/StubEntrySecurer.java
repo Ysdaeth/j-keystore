@@ -1,5 +1,7 @@
 package dev.ysdaeth.keystore.securer.api;
 
+import dev.ysdaeth.keystore.core.api.KeystoreEntry;
+import dev.ysdaeth.keystore.core.api.UnencryptedEntry;
 import dev.ysdaeth.keystore.deriver.api.KeyDeriverFactory;
 
 import java.util.List;
@@ -14,10 +16,14 @@ public class StubEntrySecurer extends EntrySecurer {
     }
 
     @Override
-    public SecuredEntry encrypt(UnsecureEntry unsecureEntry, char[] password) {return null;}
+    public KeystoreEntry encrypt(UnencryptedEntry unsecureEntry, char[] password) {
+        return null;
+    }
 
     @Override
-    public UnsecureEntry decrypt(SecuredEntry securedEntry, char[] password){return null;}
+    public UnencryptedEntry decrypt(KeystoreEntry securedEntry, char[] password){
+        return null;
+    }
 
     @Override
     public String getName() {return name;}

@@ -17,16 +17,19 @@
     </properties>
 
     <dependencies>
+
         <dependency>
             <groupId>dev.ysdaeth.keystore</groupId>
             <artifactId>entry-securer-api</artifactId>
             <version>1.0.0</version>
         </dependency>
+
         <dependency>
             <groupId>dev.ysdaeth.keystore</groupId>
             <artifactId>key-deriver-api</artifactId>
             <version>1.0.0</version>
             <scope>compile</scope>
         </dependency>
+
     </dependencies>
 </project>

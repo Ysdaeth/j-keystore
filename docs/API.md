@@ -44,7 +44,7 @@ public class CustomKeyDeriverFactory extends KeyDeriverFactory {
     private final KeyDeriver defaultDeriver;
 
     public CustomKeyDeriverFactory(List<KeyDeriver> derivers, KeyDeriver defaultDeriver) {
-        super(derivers); // Validates that all deriver names are non-null, non-blank, and unique
+        super(derivers); // Validates that all deriver names are non-null, non-blank, and unique.
         this.defaultDeriver = defaultDeriver;
     }
 
@@ -62,7 +62,7 @@ public class CustomKeyDeriverFactory extends KeyDeriverFactory {
 ### Extend `EntrySecurer`
 `EntrySecurer` handles the actual encryption and decryption of entry bytes. Extending `EntrySecurer` gives you two built-in helper methods:
 * `defaultKeyDeriver()` – Returns the default `KeyDeriver` (from the first `KeyDeriverFactory` passed to the constructor) to use when encrypting.
-* `findKeyDeriver(String id)` – Searches all registered `KeyDeriverFactory` instances by deriver name to locate the right algorithm during decryption.
+* `findKeyDeriver(String id)` - Searches all registered `KeyDeriverFactory` instances by deriver name to locate the right algorithm during decryption.
 
 ```java
 public class ChaCha20EntrySecurer extends EntrySecurer {
@@ -93,16 +93,16 @@ public class ChaCha20EntrySecurer extends EntrySecurer {
     }
 
     @Override
-    public UnsecureEntry decrypt(SecuredEntry securedEntry, char[] password)
+    public UnsecureEntry decrypt(SecuredEntry keystoreEntry, char[] password)
             throws InvalidPasswordException, GeneralSecurityException {
 
-        KeyDeriver deriver = findKeyDeriver(securedEntry.deriverName());
+        KeyDeriver deriver = findKeyDeriver(keystoreEntry.deriverName());
         if (deriver == null) {
-            throw new KeyDeriverNotFoundException("Missing deriver: " + securedEntry.deriverName());
+            throw new KeyDeriverNotFoundException("Missing deriver: " + keystoreEntry.deriverName());
         }
 
-        SecretKey key = deriver.regenerateKey(password, securedEntry.deriverParams());
-        // Decrypt securedEntry and return UnsecureEntry
+        SecretKey key = deriver.regenerateKey(password, keystoreEntry.deriverParams());
+        // Decrypt keystoreEntry and return UnsecureEntry
     }
 }
 ```

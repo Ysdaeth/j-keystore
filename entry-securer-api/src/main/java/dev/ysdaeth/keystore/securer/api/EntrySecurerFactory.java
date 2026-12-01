@@ -22,6 +22,10 @@ public abstract class EntrySecurerFactory {
         return securerMap.get(name);
     }
 
+    public final Set<String> registeredSecurers(){
+        return securerMap.keySet();
+    }
+
     public abstract EntrySecurer findDefault();
 
     private static void validateSecurers(List<EntrySecurer> securers)

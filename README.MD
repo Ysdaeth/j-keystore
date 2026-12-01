@@ -11,7 +11,11 @@ Each stored entry can be encrypted with its own password.
 By default, keys are derived using PBKDF2 with HmacSHA256 and encrypted with AES-GCM.
 
 ### One key, one file
-Keys are stored as separate files in a directory rather than bundled into monolithic file. This simplifies integration with file access loggers, intrusion detection systems, decoy files, and granular OS-level permissions.
+Keys are stored as separate files in a directory rather than bundled into monolithic file. This simplifies 
+integration with file access loggers, intrusion detection systems, decoy files, and granular OS-level permissions.
+
+#### (Alternatively) Own repository
+If you wish to save keys different way, you can bring your own repository implementation
 
 ### Highly customizable
 Unlike `java.security.KeyStore`, this library lets you create your own key derivation and encryption logic.  

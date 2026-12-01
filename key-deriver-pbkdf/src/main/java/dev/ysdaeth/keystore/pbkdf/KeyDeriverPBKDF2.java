@@ -16,9 +16,9 @@ import java.util.function.Function;
 
 
 public class KeyDeriverPBKDF2 implements KeyDeriver {
-    private static final String SECURER_NAME = "PBKDF2";
+    private static final String KDF_NAME = "PBKDF2";
 
-    private String KDF = "PBKDF2WithHmacSHA256";
+    private static final String KDF = "PBKDF2WithHmacSHA256";
     private static final int ITERATIONS = 600_000;
     private static final int KEY_LENGTH = 256;
 
@@ -29,7 +29,11 @@ public class KeyDeriverPBKDF2 implements KeyDeriver {
 
 
     @Override
-    public DerivedKey generateKey(char[] password, String keyAlgorithm) throws GeneralSecurityException {
+    public DerivedKey generateKey(char[] password, String keyAlgorithm)
+            throws GeneralSecurityException {
+
+        nullCheck(password,"Password must not be null");
+        nullCheck(keyAlgorithm,"Key algorithm must not be null");
         byte[] salt = randomBytes(16);
         SecretKey secretKey = deriveKey(password, salt, ITERATIONS, KEY_LENGTH, keyAlgorithm);
         KeyDeriverParams params = buildParams(salt, ITERATIONS, KEY_LENGTH, keyAlgorithm);
@@ -37,16 +41,24 @@ public class KeyDeriverPBKDF2 implements KeyDeriver {
     }
 
     @Override
-    public SecretKey regenerateKey(char[] password, KeyDeriverParams params) throws GeneralSecurityException {
+    public SecretKey regenerateKey(char[] password, KeyDeriverParams params)
+            throws GeneralSecurityException {
+
         byte[] salt = extractParam(SALT_PARAM, params, Base64.getDecoder()::decode);
         int iterations = extractParam(ITER_PARAM, params, Integer::parseInt);
         int keyLen = extractParam(KEY_SIZE_PARAM, params, Integer::parseInt);
         String keyAlg = extractParam(KEY_ALG_PARAM, params, s->s);
-        return deriveKey(password, salt, iterations, keyLen,keyAlg);
+        return deriveKey(password, salt, iterations, keyLen, keyAlg);
     }
 
-    private SecretKey deriveKey(char[] pwd, byte[] salt,int iterations,int keyLen, String keyAlg)
+    private SecretKey deriveKey(char[] pwd, byte[] salt, int iterations, int keyLen, String keyAlg)
             throws GeneralSecurityException {
+
+        nullCheck(pwd,"Password must not be null");
+        nullCheck(salt, "Salt must not be null");
+        if(iterations <= 0) throw new IllegalArgumentException("Iterations must be higher than 0");
+        if(keyLen <= 0) throw new IllegalArgumentException("Key size must be higher than 0");
+        nullCheck(keyAlg,"Key algorithm must not be null");
 
         KeySpec spec = new PBEKeySpec(pwd, salt, iterations, keyLen);
         byte[] key = SecretKeyFactory.getInstance(KDF).generateSecret(spec).getEncoded();
@@ -55,6 +67,11 @@ public class KeyDeriverPBKDF2 implements KeyDeriver {
 
 
     private static KeyDeriverParams buildParams(byte[] salt, int iterations, int keySize, String keyAlg){
+        nullCheck(salt, "Salt must not be null");
+        nullCheck(keyAlg,"Key algorithm must not be null");
+        if(iterations <= 0) throw new IllegalArgumentException("Iterations must be higher than 0");
+        if(keySize <= 0) throw new IllegalArgumentException("Key size must be higher than 0");
+
         Map<String,String> params = new HashMap<>();
         params.put(SALT_PARAM, Base64.getEncoder().encodeToString(salt) );
         params.put(ITER_PARAM, Objects.toString(iterations) );
@@ -70,7 +87,7 @@ public class KeyDeriverPBKDF2 implements KeyDeriver {
 
     @Override
     public String getName() {
-        return SECURER_NAME;
+        return KDF_NAME;
     }
 
     private static byte[] randomBytes(int length){
@@ -79,4 +96,8 @@ public class KeyDeriverPBKDF2 implements KeyDeriver {
         return bytes;
     }
 
+    private static <T> T nullCheck(T any, String exMsg) throws IllegalArgumentException {
+        if(any == null) throw new IllegalArgumentException(exMsg);
+        return any;
+    }
 }

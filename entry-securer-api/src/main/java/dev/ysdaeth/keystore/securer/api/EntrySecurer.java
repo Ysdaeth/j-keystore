@@ -1,5 +1,7 @@
 package dev.ysdaeth.keystore.securer.api;
 
+import dev.ysdaeth.keystore.core.api.KeystoreEntry;
+import dev.ysdaeth.keystore.core.api.UnencryptedEntry;
 import dev.ysdaeth.keystore.deriver.api.KeyDeriver;
 import dev.ysdaeth.keystore.deriver.api.KeyDeriverFactory;
 import dev.ysdaeth.keystore.deriver.api.KeyDeriverNotFoundException;
@@ -20,11 +22,11 @@ public abstract class EntrySecurer {
         this.keyDeriverFactories = keyDeriverFactories;
     }
 
-    public abstract SecuredEntry encrypt(UnsecureEntry unsecureEntry, char[] password)
-            throws InvalidPasswordException, GeneralSecurityException, KeyDeriverNotFoundException;
+    public abstract KeystoreEntry encrypt(UnencryptedEntry unsecureEntry, char[] password)
+            throws GeneralSecurityException, KeyDeriverNotFoundException;
 
-    public abstract UnsecureEntry decrypt(SecuredEntry securedEntry, char[] password)
-            throws InvalidPasswordException, GeneralSecurityException;
+    public abstract UnencryptedEntry decrypt(KeystoreEntry encryptedEntry, char[] password)
+            throws InvalidPasswordException, GeneralSecurityException, KeyDeriverNotFoundException;
 
     protected final KeyDeriver findKeyDeriver(String id) {
         for(KeyDeriverFactory factory: keyDeriverFactories){

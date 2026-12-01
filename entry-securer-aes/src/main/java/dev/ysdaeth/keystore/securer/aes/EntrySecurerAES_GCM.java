@@ -1,10 +1,10 @@
 package dev.ysdaeth.keystore.securer.aes;
 
+import dev.ysdaeth.keystore.core.api.KeystoreEntry;
+import dev.ysdaeth.keystore.core.api.UnencryptedEntry;
 import dev.ysdaeth.keystore.deriver.api.*;
 import dev.ysdaeth.keystore.securer.api.InvalidPasswordException;
 import dev.ysdaeth.keystore.securer.api.EntrySecurer;
-import dev.ysdaeth.keystore.securer.api.SecuredEntry;
-import dev.ysdaeth.keystore.securer.api.UnsecureEntry;
 
 import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
@@ -27,7 +27,7 @@ public class EntrySecurerAES_GCM extends EntrySecurer {
         super(keyDeriverFactory);
     }
 
-    public SecuredEntry encrypt(UnsecureEntry unsecureEntry, char[] password)
+    public KeystoreEntry encrypt(UnencryptedEntry unsecureEntry, char[] password)
             throws GeneralSecurityException {
 
         KeyDeriver keyDeriver = defaultKeyDeriver();
@@ -35,7 +35,8 @@ public class EntrySecurerAES_GCM extends EntrySecurer {
 
         byte[] storedKey = encrypt(unsecureEntry.getKey(), passwordKey.secretKey());
 
-        return new SecuredEntry(
+        return KeystoreEntry.secured(
+                unsecureEntry.getEntryType(),
                 unsecureEntry.algorithm(),
                 storedKey,
                 SECURER_NAME,
@@ -45,23 +46,30 @@ public class EntrySecurerAES_GCM extends EntrySecurer {
     }
 
     @Override
-    public UnsecureEntry decrypt(SecuredEntry securedEntry, char[] password)
+    public UnencryptedEntry decrypt(KeystoreEntry securedEntry, char[] password)
             throws InvalidPasswordException, GeneralSecurityException, KeyDeriverNotFoundException {
 
-        String kdf = securedEntry.kdf();
+        String kdf = securedEntry.getKdf();
         KeyDeriver keyDeriver = findKeyDeriver(kdf);
         if(keyDeriver == null) {
             throw new KeyDeriverNotFoundException("There is no such key deriver: " + kdf);
         }
 
-        KeyDeriverParams kdfParams = new KeyDeriverParams( securedEntry.kdfParams() );
+        KeyDeriverParams kdfParams = new KeyDeriverParams( securedEntry.getKdfParams() );
         SecretKey passwordKey = keyDeriver.regenerateKey(password, kdfParams);
 
-        byte[] storedKey = decrypt(securedEntry.key(), passwordKey);
+        byte[] storedKey;
+        try{
+            storedKey = decrypt(securedEntry.getKey(), passwordKey);
+        }catch (AEADBadTagException e){
+            throw new InvalidPasswordException("Invalid password");
+        }
 
-        return new UnsecureEntry(
-                storedKey, securedEntry.keyAlg()
-        );
+        return new UnencryptedEntry(
+                storedKey,
+                securedEntry.getKeyAlg(),
+                securedEntry.getEntryType()
+                );
     }
 
     @Override
@@ -100,7 +108,7 @@ public class EntrySecurerAES_GCM extends EntrySecurer {
         if(encrypted == null) return null;
         byte ivLen = encrypted[0];
         byte[] iv = new byte[ivLen];
-        System.arraycopy(encrypted,1,iv,0,ivLen);
+        System.arraycopy(encrypted,1, iv,0, ivLen);
         GCMParameterSpec spec = new GCMParameterSpec(128,iv);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE,secretKey,spec);
