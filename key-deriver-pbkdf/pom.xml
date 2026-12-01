@@ -4,7 +4,7 @@
     <parent>
         <groupId>dev.ysdaeth.keystore</groupId>
         <artifactId>j-keystore</artifactId>
-        <version>1.0.0</version>
+        <version>2.0.0</version>
     </parent>
 
     <artifactId>key-deriver-pbkdf</artifactId>
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>dev.ysdaeth.keystore</groupId>
             <artifactId>key-deriver-api</artifactId>
-            <version>1.0.0</version>
+            <version>2.0.0</version>
         </dependency>
     </dependencies>
 </project>
