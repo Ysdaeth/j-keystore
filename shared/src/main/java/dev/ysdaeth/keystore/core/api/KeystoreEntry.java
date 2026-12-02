@@ -23,10 +23,12 @@ public class KeystoreEntry {
 
         this.entryType = entryType;
         this.keyAlg = keyAlg;
-        this.key = key;
+        this.key = key.clone();
         this.securer = securer;
         this.kdf = kdf;
-        this.kdfParams = kdfParams;
+        this.kdfParams = kdfParams == null
+                ? null
+                : new HashMap<>(kdfParams);
     }
 
     public static KeystoreEntry secured(
@@ -89,6 +91,6 @@ public class KeystoreEntry {
     }
 
     public Map<String, String> getKdfParams() {
-        return new HashMap<>(kdfParams);
+        return kdfParams == null ? null : new HashMap<>(kdfParams);
     }
 }
