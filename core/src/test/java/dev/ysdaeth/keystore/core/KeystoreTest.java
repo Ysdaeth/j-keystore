@@ -13,6 +13,7 @@ import javax.crypto.SecretKey;
 import java.security.Key;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public class KeystoreTest {
@@ -55,7 +56,7 @@ public class KeystoreTest {
 
     @ParameterizedTest
     @MethodSource("generateAllTypeKeys")
-    void save_shouldReturnTheSameType(Key key, String alias) {
+    void find_shouldReturnTheSameType(Key key, String alias) {
 
         String expectedKeyAlgorithm = key.getAlgorithm();
         byte[] expectedBytes = key.getEncoded().clone();
@@ -72,6 +73,36 @@ public class KeystoreTest {
         assertInstanceOf(key.getClass(), actualKey);
     }
 
+    @Test
+    void save_shouldSaveCustomKeyType(){
+        String alias = "save_shouldSaveCustomKeyType";
+        CustomKeyType customKeyType = new CustomKeyType();
+
+        assertDoesNotThrow(()->{
+            keystore.save(customKeyType, alias, password);
+        });
+
+        boolean contains = repository.contains(alias);
+        assertTrue(contains,"Custom key is not present in the repository");
+    }
+
+    @Test
+    void find_shouldReturnCustomKeyType(){
+        String alias = "custom-key-alias";
+        CustomKeyType customKeyType = new CustomKeyType();
+
+        assertDoesNotThrow(()->{
+            keystore.save(customKeyType, alias, password);
+            keystore.findKey(alias, password);
+        });
+
+        Key key = keystore.findKey(alias, password).orElse(null);
+        assertNotNull(key,"Returned custom key type was null");
+
+        boolean contains = repository.contains(alias);
+        assertTrue(contains,"Custom key is not present in the repository");
+    }
+
 
 
     static Stream<Arguments> generateAllTypeKeys() throws Exception {
@@ -83,6 +114,24 @@ public class KeystoreTest {
                 Arguments.of(keyPair.getPublic(),"public-alias"),
                 Arguments.arguments(secretKey, "secret-alias")
         );
+    }
+
+    private static final class CustomKeyType implements SecretKey {
+
+        @Override
+        public String getAlgorithm() {
+            return "CustomKeyType";
+        }
+
+        @Override
+        public String getFormat() {
+            return "CustomKeyType";
+        }
+
+        @Override
+        public byte[] getEncoded() {
+            return new byte[]{1,2,3,4,5,6,7};
+        }
     }
 
 }
