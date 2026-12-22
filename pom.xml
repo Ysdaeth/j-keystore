@@ -1,28 +1,33 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+
+  <modelVersion>4.1.0</modelVersion>
 
   <groupId>dev.ysdaeth.keystore</groupId>
   <artifactId>j-keystore</artifactId>
-  <version>2.0.0</version>
+  <version>${revision}</version>
   <packaging>pom</packaging>
 
   <name>j-keystore</name>
-  <modules>
-    <module>key-deriver-api</module>
-    <module>entry-securer-api</module>
-    <module>key-deriver-pbkdf</module>
-    <module>entry-securer-aes</module>
-    <module>core</module>
-    <module>integration-tests</module>
-    <module>entry-repository-api</module>
-    <module>shared</module>
-    <module>entry-repository-local</module>
-  </modules>
+
+  <subprojects>
+    <subproject>shared</subproject>
+    <subproject>key-deriver-api</subproject>
+    <subproject>entry-securer-api</subproject>
+    <subproject>key-deriver-pbkdf</subproject>
+    <subproject>entry-securer-aes</subproject>
+    <subproject>core</subproject>
+    <subproject>integration-tests</subproject>
+    <subproject>entry-repository-api</subproject>
+    <subproject>entry-repository-local</subproject>
+    <subproject>j-keystore-bom</subproject>
+  </subprojects>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>25</maven.compiler.release>
+    <revision>2.1.0</revision>
   </properties>
 
   <build>
@@ -66,29 +71,6 @@
 
     </plugins>
   </build>
-
-  <dependencies>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-api</artifactId>
-      <version>6.1.3</version>
-      <scope>test</scope>
-    </dependency>
-
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-engine</artifactId>
-      <version>6.1.3</version>
-      <scope>test</scope>
-    </dependency>
-
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-params</artifactId>
-      <version>6.0.3</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
 
   <distributionManagement>
     <repository>

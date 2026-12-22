@@ -4,7 +4,12 @@ target/
 !**/src/test/**/target/
 .kotlin
 
-tests/src/test/resources/temp/
+.mvn
+mvnw
+mvnw.cmd
 
 ## IDE
 .idea
+*.iml
+
+tests/src/test/resources/temp/

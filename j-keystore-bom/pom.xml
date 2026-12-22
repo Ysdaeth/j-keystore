@@ -1,0 +1,78 @@
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+
+    <modelVersion>4.1.0</modelVersion>
+    <parent>
+        <groupId>dev.ysdaeth.keystore</groupId>
+        <artifactId>j-keystore</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <artifactId>j-keystore-bom</artifactId>
+    <packaging>pom</packaging>
+
+    <name>j-keystore-bom</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- REPOSITORY  -->
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>entry-repository-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>entry-repository-local</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- ENTRY SECURER -->
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>entry-securer-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>entry-securer-aes</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- KEY DERIVER  -->
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>key-deriver-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>key-deriver-pbkdf</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>shared</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.ysdaeth.keystore</groupId>
+                <artifactId>core</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+
+</project>
